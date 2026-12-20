@@ -55,6 +55,11 @@ h1.t{margin:0 0 14px;font-size:26px}
 .th{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#222}
 .th video{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .th .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent)}
+.ph{position:absolute;inset:0;display:grid;place-items:center;padding:10px;text-align:center;background:linear-gradient(135deg,hsl(var(--h) 55% 30%),hsl(calc(var(--h) + 40) 60% 11%))}
+.ph span{font-weight:800;font-size:15px;line-height:1.2;text-shadow:0 2px 8px #000a}
+.ph:before{content:'▶';position:absolute;right:10px;bottom:6px;font-size:13px;opacity:.55}
+.ph.img{background-size:cover!important;background-position:center!important}
+.ph.img span,.ph.img:before{display:none}
 .card h4{margin:7px 2px 0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card small{margin:0 2px;color:var(--sub);font-size:11px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
@@ -309,9 +314,9 @@ const V=[
  {id:'f4',title:'A Shriek in the Night (1933)',cat:'Noir & Misteri',src:PM+'A_Shriek_in_the_Night.mp4',desc:'Misteri detektif tahun 1933 yang penuh teka-teki dan pembunuhan.'},
  {id:'f5',title:'Dead Men Walk (1943)',cat:'Horor Klasik',src:PM+'Dead_Men_Walk.mp4',desc:'Horor klasik tentang kutukan vampir dan dua saudara yang saling bermusuhan.'},
  {id:'f6',title:'Eegah (1962)',cat:'Horor Klasik',src:PM+'Eegah.mp4',desc:'Horor-komedi kelas B: manusia purba tiba-tiba muncul di California.'},
- {id:'f7',title:'A Bucket of Blood (1959)',cat:'Horor Klasik',src:PM+'A_Bucket_of_Blood.mp4',desc:'Komedi hitam ala Roger Corman tentang pelayan kafe yang jadi seniman dadakan.'},
+ {id:'f7',title:'A Bucket of Blood (1959)',cat:'Horor Klasik',poster:'ABucketOfBlood1959',src:PM+'A_Bucket_of_Blood.mp4',desc:'Komedi hitam ala Roger Corman tentang pelayan kafe yang jadi seniman dadakan.'},
  {id:'f8',title:'Abilene Town (1946)',cat:'Western',src:PM+'Abilene_Town.mp4',desc:'Western klasik: sheriff berusaha menjaga ketertiban di kota ternak Kansas.'},
- {id:'f9',title:'Blue Steel (1934)',cat:'Western',src:PM+'Blue_Steel.mp4',desc:'Western tahun 1934 dibintangi John Wayne.'},
+ {id:'f9',title:'Blue Steel (1934)',cat:'Western',poster:'BlueSteel',src:PM+'Blue_Steel.mp4',desc:'Western tahun 1934 dibintangi John Wayne.'},
  {id:'f10',title:'Colorado (1940)',cat:'Western',src:PM+'Colorado.mp4',desc:'Petualangan Western bersama Roy Rogers.'},
  {id:'f11',title:'Arizona Days (1937)',cat:'Western',src:PM+'Arizona_Days.mp4',desc:'Western klasik tahun 1930-an penuh kejar-kejaran dan baku tembak.'},
  {id:'f12',title:'Bulldog Courage (1935)',cat:'Western',src:PM+'Bulldog_Courage.mp4',desc:'Cerita Western tentang keberanian dan balas dendam di perbatasan.'},
@@ -364,14 +369,52 @@ const all=()=>[...U,...V];
 const get=id=>all().find(v=>v.id===id);
 
 /* ===== Cards ===== */
+const hue=id=>[...id].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360;
+/* Thumbnail asli: poster archive.org kalau ada, kalau tidak ambil 1 frame dari filmnya (disimpan, jadi cuma sekali) */
+const TH=ls('thumbs',{}),thFail=new Set(),thQ=[];let thBusy=false;
+function paintThumb(el,url){if(!el)return;el.style.background=`center/cover no-repeat url("${url}")`;el.classList.add('img')}
+function paintAll(id,url){document.querySelectorAll(`[data-vid="${id}"] .ph`).forEach(e=>paintThumb(e,url))}
+function grabFrame(src){return new Promise(res=>{
+  const vd=document.createElement('video');vd.crossOrigin='anonymous';vd.muted=true;vd.playsInline=true;vd.preload='auto';
+  let done=false;
+  const fin=r=>{if(done)return;done=true;clearTimeout(t);vd.removeAttribute('src');try{vd.load()}catch{}res(r)};
+  const t=setTimeout(()=>fin(null),30000);
+  vd.onerror=()=>fin(null);
+  vd.onloadedmetadata=()=>{try{vd.currentTime=Math.min(240,(vd.duration||900)*.1)}catch{fin(null)}};
+  vd.onseeked=()=>{try{
+    const W=320,H=200,c=document.createElement('canvas');c.width=W;c.height=H;
+    const k=Math.max(W/vd.videoWidth,H/vd.videoHeight),w=vd.videoWidth*k,h=vd.videoHeight*k;
+    c.getContext('2d').drawImage(vd,(W-w)/2,(H-h)/2,w,h);
+    fin(c.toDataURL('image/jpeg',.72));
+  }catch{fin(null)}};
+  vd.src=src;
+})}
+async function runThQ(){
+  if(thBusy)return;thBusy=true;
+  while(thQ.length){
+    const v=thQ.shift();if(TH[v.id]||thFail.has(v.id))continue;
+    const u=await grabFrame(v.src);
+    if(u){TH[v.id]=u;try{localStorage.setItem('thumbs',JSON.stringify(TH))}catch{}paintAll(v.id,u)}else thFail.add(v.id);
+  }
+  thBusy=false;
+}
+function wantThumb(v,el){
+  if(v.poster){const u='https://archive.org/services/img/'+v.poster,im=new Image();im.onload=()=>paintAll(v.id,u);im.src=u;return}
+  if(TH[v.id]){paintThumb(el,TH[v.id]);return}
+  thQ.push(v);runThQ();
+}
+const thIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){thIO.unobserve(e.target);wantThumb(e.target._v,e.target.querySelector('.ph'))}}),{rootMargin:'200px'}):null;
 function card(v,opts={}){
   const d=document.createElement('div');d.className='card';
   const p=prog[v.id],pct=p&&p.d?Math.min(100,p.t/p.d*100):0;
-  d.innerHTML=`<div class="th"><video src="${v.src}#t=3" preload="metadata" muted playsinline></video>${pct>2?`<div class="bar" style="width:${pct}%"></div>`:''}</div><h4></h4><small></small>`;
+  d.innerHTML=`<div class="th">${v.remote?`<div class="ph" style="--h:${hue(v.id)}"><span></span></div>`:`<video src="${v.src}#t=3" preload="metadata" muted playsinline></video>`}${pct>2?`<div class="bar" style="width:${pct}%"></div>`:''}</div><h4></h4><small></small>`;
   d.querySelector('h4').textContent=v.title;
+  const phs=d.querySelector('.ph span');if(phs)phs.textContent=v.title.replace(/\s*\(\d{4}\)$/,'');
   d.querySelector('small').textContent=v.cat;
+  d.dataset.vid=v.id;
+  if(v.remote){d._v=v;if(thIO)thIO.observe(d);else wantThumb(v,d.querySelector('.ph'))}
   d.onclick=()=>openPlayer(v.id);
-  if(!v.mine)d.querySelector('video').onerror=()=>{const r=d.closest('.row');d.remove();if(r&&!r.querySelector('.card'))r.remove()};
+  const vv=d.querySelector('video');if(vv&&!v.mine)vv.onerror=()=>{const r=d.closest('.row');d.remove();if(r&&!r.querySelector('.card'))r.remove()};
   if(opts.remove){
     const x=document.createElement('button');x.className='x glass';x.textContent='✕';
     x.onclick=e=>{e.stopPropagation();togglePl(v.id);renderPlaylist()};
@@ -391,10 +434,11 @@ function row(title,list){
 /* ===== Render ===== */
 function renderHome(){
   const f=get(FEATURED);
-  $('#hero').innerHTML=`<video src="${f.src}#t=1" preload="metadata" muted playsinline></video>
+  $('#hero').innerHTML=`${f.remote?`<div class="ph" style="--h:${hue(f.id)}"></div>`:`<video src="${f.src}#t=1" preload="metadata" muted playsinline></video>`}
    <div class="in"><h2></h2><p></p><div class="btns">
    <button class="btn main" id="hp">▶ Putar</button><button class="btn glass" id="hl"></button></div></div>`;
   $('#hero h2').textContent=f.title;$('#hero p').textContent=f.desc;
+  $('#hero').dataset.vid=f.id;if(f.remote)wantThumb(f,$('#hero .ph'));
   $('#hp').onclick=()=>openPlayer(f.id);
   const hl=$('#hl');const upd=()=>hl.textContent=pl.includes(f.id)?'✓ Di playlist':'+ Playlist';
   upd();hl.onclick=()=>{togglePl(f.id);upd()};
