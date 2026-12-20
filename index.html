@@ -4,7 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>NontonKu</title>
+<title>NontonKu</title><link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json">
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
 <style>
 :root{--bg:#0a0a0c;--txt:#fff;--sub:rgba(255,255,255,.65);--accent:#ff3b4e;--blur:22px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
