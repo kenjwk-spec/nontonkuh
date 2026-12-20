@@ -4,13 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>NontonKu</title><link rel="manifest" href="manifest.json">
-  <link rel="manifest" href="manifest.json">
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js');
-}
-</script>
+<title>NontonKu</title>
+<link rel="manifest" href="manifest.json">
 <style>
 :root{--bg:#0a0a0c;--txt:#fff;--sub:rgba(255,255,255,.65);--accent:#ff3b4e;--blur:22px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -306,7 +301,28 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 <script>
 /* ===== Data (ganti/tambah video sendiri di sini) ===== */
 const B='https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/';
+const PM='https://archive.org/download/publicmovies212/';
 const V=[
+ {id:'f1',title:'D.O.A. (1949)',cat:'Noir & Misteri',src:PM+'D.O.A._1949.mp4',desc:'Film noir klasik: seorang pria diracun dan punya waktu singkat untuk mencari pembunuhnya.'},
+ {id:'f2',title:'Bluebeard (1944)',cat:'Noir & Misteri',src:PM+'Bluebeard.mp4',desc:'Thriller gelap tentang seorang pelukis di Paris yang menyimpan rahasia mengerikan.'},
+ {id:'f3',title:'Fog Island (1945)',cat:'Noir & Misteri',src:PM+'Fog_Island.mp4',desc:'Misteri di sebuah pulau berkabut, tempat para tamu saling curiga soal harta tersembunyi.'},
+ {id:'f4',title:'A Shriek in the Night (1933)',cat:'Noir & Misteri',src:PM+'A_Shriek_in_the_Night.mp4',desc:'Misteri detektif tahun 1933 yang penuh teka-teki dan pembunuhan.'},
+ {id:'f5',title:'Dead Men Walk (1943)',cat:'Horor Klasik',src:PM+'Dead_Men_Walk.mp4',desc:'Horor klasik tentang kutukan vampir dan dua saudara yang saling bermusuhan.'},
+ {id:'f6',title:'Eegah (1962)',cat:'Horor Klasik',src:PM+'Eegah.mp4',desc:'Horor-komedi kelas B: manusia purba tiba-tiba muncul di California.'},
+ {id:'f7',title:'A Bucket of Blood (1959)',cat:'Horor Klasik',src:PM+'A_Bucket_of_Blood.mp4',desc:'Komedi hitam ala Roger Corman tentang pelayan kafe yang jadi seniman dadakan.'},
+ {id:'f8',title:'Abilene Town (1946)',cat:'Western',src:PM+'Abilene_Town.mp4',desc:'Western klasik: sheriff berusaha menjaga ketertiban di kota ternak Kansas.'},
+ {id:'f9',title:'Blue Steel (1934)',cat:'Western',src:PM+'Blue_Steel.mp4',desc:'Western tahun 1934 dibintangi John Wayne.'},
+ {id:'f10',title:'Colorado (1940)',cat:'Western',src:PM+'Colorado.mp4',desc:'Petualangan Western bersama Roy Rogers.'},
+ {id:'f11',title:'Arizona Days (1937)',cat:'Western',src:PM+'Arizona_Days.mp4',desc:'Western klasik tahun 1930-an penuh kejar-kejaran dan baku tembak.'},
+ {id:'f12',title:'Bulldog Courage (1935)',cat:'Western',src:PM+'Bulldog_Courage.mp4',desc:'Cerita Western tentang keberanian dan balas dendam di perbatasan.'},
+ {id:'f13',title:'The Flying Deuces (1939)',cat:'Komedi Klasik',src:PM+'Flying_Deuces.mp4',desc:'Laurel & Hardy tanpa sengaja masuk Legiun Asing Prancis.'},
+ {id:'f14',title:'Africa Screams (1949)',cat:'Komedi Klasik',src:PM+'Africa_Screams.mp4',desc:'Abbott dan Costello berpetualang kocak di hutan Afrika.'},
+ {id:'f15',title:'Eternally Yours (1939)',cat:'Komedi Klasik',src:PM+'Eternally_Yours.mp4',desc:'Komedi romantis tentang seorang pesulap dan istrinya.'},
+ {id:'f16',title:'Angel on My Shoulder (1946)',cat:'Fantasi',src:PM+'Angel_on_My_Shoulder.mp4',desc:'Seorang penjahat bangkit dari neraka dan membuat kesepakatan dengan iblis.'},
+ {id:'f17',title:'A Star Is Born (1937)',cat:'Drama Klasik',src:PM+'A_Star_is_Born.mp4',desc:'Drama Hollywood tentang aktris yang naik daun dan bintang yang meredup.'},
+ {id:'f18',title:'The Blood of Jesus (1941)',cat:'Drama Klasik',src:PM+'Blood_of_Jesus.mp4',desc:'Drama religius karya Spencer Williams dengan seluruh pemeran kulit hitam.'},
+ {id:'f19',title:'East of Borneo (1931)',cat:'Petualangan',src:PM+'East_of_Borneo.mp4',desc:'Petualangan tahun 1931 di hutan tropis Asia Tenggara.'},
+ {id:'f20',title:'Combat America (1943)',cat:'Dokumenter',src:PM+'Combat_America.mp4',desc:'Dokumenter Perang Dunia II tentang awak pesawat pembom.'},
  {id:'c1',title:'Galaksi Fraktal',cat:'Abstrak',src:'clips/c1.mp4',desc:'Perjalanan masuk ke dalam fraktal Mandelbrot. Animasi komputer buatan sendiri.'},
  {id:'c2',title:'Kehidupan Sel',cat:'Abstrak',src:'clips/c2.mp4',desc:'Simulasi sel hidup yang tumbuh dan mati dalam warna hangat.'},
  {id:'c3',title:'Pola Sierpinski',cat:'Abstrak',src:'clips/c3.mp4',desc:'Segitiga tak berujung yang berulang dalam pola geometris.'},
@@ -327,7 +343,7 @@ const V=[
  {id:'v12',title:'We Are Going On Bullrun',cat:'Otomotif',src:B+'WeAreGoingOnBullrun.mp4',desc:'Ikut reli lintas negara bareng para pecinta mobil.'}
 ];
 V.forEach(v=>{if(/^https?:/.test(v.src))v.remote=true});
-const FEATURED='c1';
+const FEATURED='f1';
 const GOOGLE_CLIENT_ID='';
 const ACCENTS=['#ff3b4e','#2f8cff','#2ecc71','#a855f7','#ff9f1a'];
 
@@ -355,7 +371,7 @@ function card(v,opts={}){
   d.querySelector('h4').textContent=v.title;
   d.querySelector('small').textContent=v.cat;
   d.onclick=()=>openPlayer(v.id);
-  if(v.remote)d.querySelector('video').onerror=()=>{const r=d.closest('.row');d.remove();if(r&&!r.querySelector('.card'))r.remove()};
+  if(!v.mine)d.querySelector('video').onerror=()=>{const r=d.closest('.row');d.remove();if(r&&!r.querySelector('.card'))r.remove()};
   if(opts.remove){
     const x=document.createElement('button');x.className='x glass';x.textContent='✕';
     x.onclick=e=>{e.stopPropagation();togglePl(v.id);renderPlaylist()};
@@ -703,6 +719,7 @@ function logout(){
 applyS();initS();renderHome();renderMine();renderAcc();movePillTo(0);
 if(!A)$('#login').classList.add('on');
 loadU().then(()=>{renderMine();renderHome()});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body>
 </html>
